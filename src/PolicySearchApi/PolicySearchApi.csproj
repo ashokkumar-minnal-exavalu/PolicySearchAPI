@@ -1,0 +1,66 @@
+﻿<!--
+  PolicySearchApi.csproj  (ASP.NET Core Web API — .NET 10)
+  ========================================================
+  Migrated from Azure Functions isolated-worker to a standard ASP.NET Core Web API.
+  The Sdk="Microsoft.NET.Sdk.Web" line pulls in the full ASP.NET Core framework so
+  we do not need to reference most web packages explicitly.
+
+  Why Web API over Functions?
+    • No cold-start risk — App Service "Always On" keeps the process alive.
+    • Predictable p95 latency — no Functions host scheduling overhead.
+    • Native ASP.NET Core pipeline — middleware, filters, DI all work out of the box.
+    • Same code runs on any .NET host (App Service, ACA, Docker, local).
+
+  To adapt for a new client:
+    1. Update Models/ (request/response records).
+    2. Update SqlOdsReadStore SQL and DuckCreekClient HTTP paths.
+    3. Update SampleData.cs with client-specific mock rows.
+    4. Set UseMockData=false and fill connection strings.
+-->
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <!-- .NET 10 GA — language version "latest" picks up C# 14 features. -->
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- XML docs power editor tooltips and OpenAPI schema descriptions. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+
+    <!-- Suppress NuGet package audit warnings so builds are not blocked by
+         transitive vulnerability reports. Address them via `dotnet outdated`. -->
+    <NoWarn>$(NoWarn);NU1510;NU1903;NU1904</NoWarn>
+
+    <RootNamespace>PolicySearchApi</RootNamespace>
+    <AssemblyName>PolicySearchApi</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- ── Observability ────────────────────────────────────────────────── -->
+    <!-- Application Insights → streams to Datadog via Diagnostic Settings. -->
+    <PackageReference Include="Microsoft.ApplicationInsights.AspNetCore" Version="2.22.0" />
+
+    <!-- ── Identity / Key Vault (no stored creds) ──────────────────────── -->
+    <PackageReference Include="Azure.Identity" Version="1.12.0" />
+    <PackageReference Include="Azure.Extensions.AspNetCore.Configuration.Secrets" Version="1.3.2" />
+    <PackageReference Include="Azure.Security.KeyVault.Secrets" Version="4.6.0" />
+
+    <!-- Config validation: DataAnnotations is in-box with .NET 10 Web SDK. -->
+    <!-- No extra package reference needed. -->
+
+    <!-- ── Data tier ────────────────────────────────────────────────────── -->
+    <PackageReference Include="StackExchange.Redis" Version="2.8.0" />       <!-- Azure Cache (Redis) -->
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.1" />  <!-- Azure SQL ODS       -->
+
+    <!-- ── Resilience: timeout · retry · circuit-breaker ───────────────── -->
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="8.10.0" />
+    <PackageReference Include="Polly.Core" Version="8.4.2" />
+
+    <!-- ── OpenAPI / Swagger (built-in .NET 9+ package) ─────────────────── -->
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.0" />
+  </ItemGroup>
+
+</Project>

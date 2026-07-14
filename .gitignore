@@ -1,0 +1,20 @@
+# .NET build output
+bin/
+obj/
+out/
+
+# Azure Functions local settings — NEVER commit real connection strings / secrets.
+local.settings.json
+
+# Azure Functions local artifacts
+.azurefunctions/
+azure-functions-core-tools/
+
+# User / IDE
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Rider
+.idea/

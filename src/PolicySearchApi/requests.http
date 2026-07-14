@@ -1,0 +1,29 @@
+### Policy Search API — sample requests
+### Open in VS Code (REST Client extension) or Visual Studio and click "Send Request".
+### Assumes the app is running locally with UseMockData=true.
+
+@host = http://localhost:5000
+
+### 1. Search policies (needs at least one criterion)
+GET {{host}}/api/v1/policies/search?policyNumber=POL-1001
+
+### 2. Get a single policy (run twice to see the cache hit in the host logs)
+GET {{host}}/api/v1/policies/POL-1001
+
+### 3. Aggregated summary (parallel fan-out + merge)
+GET {{host}}/api/v1/policies/POL-1001/summary
+
+### 4. Optional coverage
+GET {{host}}/api/v1/policies/POL-1001/optional-coverage
+
+### 5. Coverages
+GET {{host}}/api/v1/policies/POL-1001/coverages
+
+### 6. Reference data
+GET {{host}}/api/v1/reference/states
+
+### Cascade demo — POL-9001 exists only in the mock system-of-record
+GET {{host}}/api/v1/policies/POL-9001
+
+### Not found (expect 404 problem+json)
+GET {{host}}/api/v1/policies/DOES-NOT-EXIST
